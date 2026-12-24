@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_scidecs_stock_ageing_root" name="Stock Ageing" sequence="90"
+              web_icon="scidecs_stock_ageing,static/description/icon.png"/>
+</odoo>

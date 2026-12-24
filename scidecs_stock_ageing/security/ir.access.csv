@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_stock_ageing_usage_settings,stock.ageing.usage.settings,stock.ageing.usage.settings,base.group_system,crud,
