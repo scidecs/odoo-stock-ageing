@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="bucket_30" model="stock.ageing.bucket"><field name="days_to">30</field></record>
+    <record id="bucket_60" model="stock.ageing.bucket"><field name="days_to">60</field></record>
+    <record id="bucket_90" model="stock.ageing.bucket"><field name="days_to">90</field></record>
+    <record id="bucket_180" model="stock.ageing.bucket"><field name="days_to">180</field></record>
+    <record id="bucket_365" model="stock.ageing.bucket"><field name="days_to">365</field></record>
+    <record id="bucket_open" model="stock.ageing.bucket"><field name="kind">open</field></record>
+    <record id="bucket_negative" model="stock.ageing.bucket"><field name="kind">negative</field></record>
+
+    <function model="stock.ageing.setup" name="_create_missing"/>
+
+    <!-- Runs every day; sends only on the chosen weekday, and only for companies that turned the summary on. -->
+    <record id="cron_weekly_summary" model="ir.cron">
+        <field name="name">Stock Ageing: weekly summary</field>
+        <field name="model_id" ref="model_stock_ageing_setup"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_weekly_summary()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

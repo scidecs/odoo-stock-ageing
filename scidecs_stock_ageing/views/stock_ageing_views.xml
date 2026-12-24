@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Age of the stock -->
+    <record id="view_stock_ageing_line_pivot" model="ir.ui.view">
+        <field name="name">stock.ageing.line.pivot</field>
+        <field name="model">stock.ageing.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Stock Ageing" sample="1">
+                <field name="categ_id" type="row"/>
+                <field name="bucket_id" type="col"/>
+                <field name="value" type="measure"/>
+                <field name="quantity" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_stock_ageing_line_graph" model="ir.ui.view">
+        <field name="name">stock.ageing.line.graph</field>
+        <field name="model">stock.ageing.line</field>
+        <field name="arch" type="xml">
+            <graph string="Stock Ageing" type="bar" sample="1">
+                <field name="bucket_id"/>
+                <field name="quantity" type="measure"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_stock_ageing_line_list" model="ir.ui.view">
+        <field name="name">stock.ageing.line.list</field>
+        <field name="model">stock.ageing.line</field>
+        <field name="arch" type="xml">
+            <list string="Stock Ageing" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_recalculate" type="object" string="Recalculate" display="always"/>
+                </header>
+                <field name="product_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="lot_id" groups="stock.group_production_lot" optional="show"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="location_id" optional="show"/>
+                <field name="owner_id" optional="hide"/>
+                <field name="date"/>
+                <field name="is_estimated" width="125px" optional="show"/>
+                <field name="age_days" width="95px" invisible="not date"/>
+                <field name="bucket_id"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="uom_id" groups="uom.group_uom" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Value" optional="show"/>
+                <field name="status" width="125px" widget="badge" decoration-success="status == 'moving'" decoration-warning="status == 'slow'"
+                       decoration-danger="status in ('dead', 'negative')" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_ageing_line_search" model="ir.ui.view">
+        <field name="name">stock.ageing.line.search</field>
+        <field name="model">stock.ageing.line</field>
+        <field name="arch" type="xml">
+            <search string="Stock Ageing">
+                <field name="product_id"/>
+                <field name="categ_id" operator="child_of"/>
+                <field name="warehouse_id"/>
+                <field name="location_id" operator="child_of"/>
+                <field name="lot_id" groups="stock.group_production_lot"/>
+                <filter name="slow" string="Slow Moving" domain="[('status', '=', 'slow')]"/>
+                <filter name="dead" string="Dead Stock" domain="[('status', '=', 'dead')]"/>
+                <separator/>
+                <filter name="over_180" string="Older Than 180 Days" domain="[('age_days', '&gt;', 180)]"/>
+                <filter name="over_365" string="Older Than 365 Days" domain="[('age_days', '&gt;', 365)]"/>
+                <separator/>
+                <filter name="estimated" string="Date Estimated" domain="[('is_estimated', '=', True)]"/>
+                <filter name="negative" string="Negative Stock" domain="[('quantity', '&lt;', 0)]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_categ" string="Product Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_warehouse" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_location" string="Location" context="{'group_by': 'location_id'}"/>
+                    <filter name="group_lot" string="Lot/Serial Number" context="{'group_by': 'lot_id'}" groups="stock.group_production_lot"/>
+                    <filter name="group_bucket" string="Age Period" context="{'group_by': 'bucket_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_ageing_line" model="ir.actions.act_window">
+        <field name="name">Stock Ageing</field>
+        <field name="res_model">stock.ageing.line</field>
+        <field name="view_mode">pivot,list,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No stock on hand yet</p>
+            <p>Receive products or enter your stock under Inventory. This report then shows how long each quantity has been here.</p>
+        </field>
+    </record>
+
+    <!-- Slow and dead stock -->
+    <record id="view_stock_ageing_product_list" model="ir.ui.view">
+        <field name="name">stock.ageing.product.list</field>
+        <field name="model">stock.ageing.product</field>
+        <field name="arch" type="xml">
+            <list string="Slow and Dead Stock" create="0" edit="0" delete="0">
+                <header>
+                    <button name="action_recalculate" type="object" string="Recalculate" display="always"/>
+                </header>
+                <field name="product_id" width="190px"/>
+                <field name="categ_id" optional="show"/>
+                <field name="status" width="125px" widget="badge" decoration-success="status == 'moving'" decoration-warning="status == 'slow'"
+                       decoration-danger="status in ('dead', 'negative')"/>
+                <field name="days_idle" width="90px"/>
+                <field name="last_out_date" width="130px"/>
+                <field name="quantity"/>
+                <field name="uom_id" groups="uom.group_uom" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="value" sum="Value"/>
+                <field name="average_age" width="125px" optional="show"/>
+                <field name="oldest_age" width="115px" optional="hide"/>
+                <field name="demand" optional="hide"/>
+                <field name="has_cover" column_invisible="1"/>
+                <field name="days_cover" width="115px" invisible="not has_cover" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <button name="action_view_lines" type="object" string="Receipts" icon="fa-calendar"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stock_ageing_product_search" model="ir.ui.view">
+        <field name="name">stock.ageing.product.search</field>
+        <field name="model">stock.ageing.product</field>
+        <field name="arch" type="xml">
+            <search string="Slow and Dead Stock">
+                <field name="product_id"/>
+                <field name="categ_id" operator="child_of"/>
+                <filter name="dead" string="Dead Stock" domain="[('status', '=', 'dead')]"/>
+                <filter name="slow" string="Slow Moving" domain="[('status', '=', 'slow')]"/>
+                <filter name="moving" string="Moving" domain="[('status', '=', 'moving')]"/>
+                <filter name="negative" string="Negative Stock" domain="[('status', '=', 'negative')]"/>
+                <separator/>
+                <filter name="never" string="Never Sold or Used" domain="[('last_out_date', '=', False)]"/>
+                <filter name="long_cover" string="More Than 180 Days of Cover" domain="[('has_cover', '=', True), ('days_cover', '&gt;', 180)]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_categ" string="Product Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_stock_ageing_product" model="ir.actions.act_window">
+        <field name="name">Slow &amp; Dead Stock</field>
+        <field name="res_model">stock.ageing.product</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_dead': 1, 'search_default_slow': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No slow or dead stock</p>
+            <p>Every product on hand was sold, used or received recently. Remove the filters to see all products with their days of cover,
+            or change the number of days under Configuration &gt; Settings &amp; Check.</p>
+        </field>
+    </record>
+
+    <!-- Age periods -->
+    <record id="view_stock_ageing_bucket_list" model="ir.ui.view">
+        <field name="name">stock.ageing.bucket.list</field>
+        <field name="model">stock.ageing.bucket</field>
+        <field name="arch" type="xml">
+            <list string="Age Periods" editable="bottom">
+                <field name="kind" column_invisible="1"/>
+                <field name="name"/>
+                <field name="days_from" width="110px" invisible="kind == 'negative'"/>
+                <field name="days_to" width="110px" readonly="kind != 'period'" invisible="kind != 'period'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stock_ageing_bucket" model="ir.actions.act_window">
+        <field name="name">Age Periods</field>
+        <field name="res_model">stock.ageing.bucket</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html"><p>Enter the last day of each period. The first day and the name follow from it.</p></field>
+    </record>
+
+    <!-- Settings and check -->
+    <record id="view_stock_ageing_setup_form" model="ir.ui.view">
+        <field name="name">stock.ageing.setup.form</field>
+        <field name="model">stock.ageing.setup</field>
+        <field name="arch" type="xml">
+            <form string="Settings" create="0" delete="0">
+                <header>
+                    <button name="action_recalculate" type="object" string="Recalculate" class="btn-primary"/>
+                    <button name="action_send_summary" type="object" string="Send Summary Now" invisible="summary_mode == 'off'"
+                            groups="stock.group_stock_manager"/>
+                </header>
+                <sheet>
+                    <h2><field name="company_id" options="{'no_open': True}"/></h2>
+                    <group>
+                        <group string="Slow and dead stock">
+                            <field name="slow_days"/>
+                            <field name="dead_days"/>
+                            <field name="cover_days"/>
+                        </group>
+                        <group string="Weekly summary">
+                            <field name="summary_mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="summary_weekday" invisible="summary_mode == 'off'"/>
+                            <field name="summary_user_ids" widget="many2many_tags" invisible="summary_mode == 'off'"
+                                   options="{'no_create': True}"/>
+                            <field name="summary_last_date" invisible="summary_mode == 'off'"/>
+                        </group>
+                    </group>
+                    <group string="Check against Odoo" invisible="not computed_at">
+                        <group>
+                            <field name="report_quantity"/>
+                            <field name="onhand_quantity"/>
+                            <field name="estimated_quantity"/>
+                            <field name="negative_count"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="report_value"/>
+                            <field name="odoo_value"/>
+                            <field name="value_difference"/>
+                            <field name="product_count"/>
+                            <field name="computed_at"/>
+                        </group>
+                    </group>
+                    <p class="text-muted small">
+                        Age counts from the day the goods came into the company, first in first out. Internal transfers do not change it,
+                        and a customer return gets its old date back. A quantity the stock moves do not explain is marked as estimated.
+                    </p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_stock_ageing_setup_list" model="ir.ui.view">
+        <field name="name">stock.ageing.setup.list</field>
+        <field name="model">stock.ageing.setup</field>
+        <field name="arch" type="xml">
+            <list string="Settings" create="0" delete="0">
+                <field name="company_id"/>
+                <field name="slow_days"/>
+                <field name="dead_days"/>
+                <field name="summary_mode"/>
+                <field name="computed_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stock_ageing_setup" model="ir.actions.act_window">
+        <field name="name">Settings &amp; Check</field>
+        <field name="res_model">stock.ageing.setup</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Excel and PDF -->
+    <record id="view_stock_ageing_report_form" model="ir.ui.view">
+        <field name="name">stock.ageing.report.form</field>
+        <field name="model">stock.ageing.report</field>
+        <field name="arch" type="xml">
+            <form string="Excel and PDF">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company" options="{'no_create': True, 'no_open': True}"/>
+                        <field name="group_by"/>
+                        <field name="status" widget="radio"/>
+                    </group>
+                    <group>
+                        <field name="warehouse_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All warehouses"/>
+                        <field name="categ_ids" widget="many2many_tags" options="{'no_create': True}" placeholder="All categories"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_excel" type="object" string="Excel" class="btn-primary" icon="fa-file-excel-o"/>
+                    <button name="action_pdf" type="object" string="PDF" class="btn-primary" icon="fa-file-pdf-o"/>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stock_ageing_report" model="ir.actions.act_window">
+        <field name="name">Excel &amp; PDF</field>
+        <field name="res_model">stock.ageing.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- The menus bring the stored report up to date before they open it. They run on the export wizard because Odoo lets
+         a user run a server action only on a model the user may write to; each method checks the rights on its own model. -->
+    <record id="action_open_ageing" model="ir.actions.server">
+        <field name="name">Stock Ageing</field>
+        <field name="model_id" ref="model_stock_ageing_report"/>
+        <field name="state">code</field>
+        <field name="code">action = env["stock.ageing.line"].action_open()</field>
+    </record>
+    <record id="action_open_product" model="ir.actions.server">
+        <field name="name">Slow &amp; Dead Stock</field>
+        <field name="model_id" ref="model_stock_ageing_report"/>
+        <field name="state">code</field>
+        <field name="code">action = env["stock.ageing.product"].action_open()</field>
+    </record>
+    <record id="action_open_setup" model="ir.actions.server">
+        <field name="name">Settings &amp; Check</field>
+        <field name="model_id" ref="model_stock_ageing_report"/>
+        <field name="state">code</field>
+        <field name="code">action = env["stock.ageing.setup"].action_open()</field>
+    </record>
+</odoo>

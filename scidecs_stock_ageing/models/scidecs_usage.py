@@ -156,7 +156,14 @@ class ScidecsUsage(models.AbstractModel):
     @api.model
     def _stats(self):
         """Record counts for this app. Never names, amounts or other business data."""
-        return {}
+        return {
+            "products_in_report": self._count("stock.ageing.product"),
+            "lines_in_report": self._count("stock.ageing.line"),
+            "products_by_status": self._count_by("stock.ageing.product", "status"),
+            "age_periods": self._count("stock.ageing.bucket", [("kind", "!=", "negative")]),
+            "companies_with_report": self._count("stock.ageing.setup", [("computed_at", "!=", False)]),
+            "weekly_summary": self._count_by("stock.ageing.setup", "summary_mode"),
+        }
 
     # ------------------------------------------------------------------ payload
     @api.model

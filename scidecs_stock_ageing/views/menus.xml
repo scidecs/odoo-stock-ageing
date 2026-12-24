@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_scidecs_stock_ageing_root" name="Stock Ageing" sequence="90"
+    <menuitem id="menu_scidecs_stock_ageing_root" name="Stock Ageing" sequence="90" groups="stock.group_stock_user"
               web_icon="scidecs_stock_ageing,static/description/icon.png"/>
+    <menuitem id="menu_stock_ageing_line" name="Stock Ageing" parent="menu_scidecs_stock_ageing_root" sequence="10"
+              action="action_open_ageing"/>
+    <menuitem id="menu_stock_ageing_product" name="Slow &amp; Dead Stock" parent="menu_scidecs_stock_ageing_root" sequence="20"
+              action="action_open_product"/>
+    <menuitem id="menu_stock_ageing_report" name="Excel &amp; PDF" parent="menu_scidecs_stock_ageing_root" sequence="30"
+              action="action_stock_ageing_report"/>
+    <menuitem id="menu_stock_ageing_config" name="Configuration" parent="menu_scidecs_stock_ageing_root" sequence="90"
+              groups="stock.group_stock_manager"/>
+    <menuitem id="menu_stock_ageing_setup" name="Settings &amp; Check" parent="menu_stock_ageing_config" sequence="10"
+              action="action_open_setup"/>
+    <menuitem id="menu_stock_ageing_bucket" name="Age Periods" parent="menu_stock_ageing_config" sequence="20"
+              action="action_stock_ageing_bucket"/>
 </odoo>
