@@ -28,7 +28,7 @@ The app replays the done stock moves of every product on hand, oldest first, for
 
 The result is then compared with Odoo's on-hand quantity (`stock.quant`) for each location, lot and owner, and Odoo's figure
 always wins. Where moves leave too much, the oldest part is dropped. Where they explain too little (imported stock, deleted
-moves), the rest takes the incoming date Odoo keeps on the quant and is marked **Date Estimated**.
+moves), the rest takes the incoming date Odoo keeps on the quant and is marked **Estimated**.
 
 **Value** is the quantity x the average unit value Odoo holds today for the product, or for the lot when it is valued by lot (from Odoo 18). It
 is the same sum Odoo shows as *Value* on its stock lines: from `stock.valuation.layer` on Odoo 17 and 18, and from the product
@@ -67,6 +67,8 @@ hour. *Recalculate* does it at once.
 - Odoo itself has something close in two versions: *Inventory > Reporting > Inventory Aging* in Odoo 17, and the saved filter *Aging
   Report* on stock moves in Odoo 20. Both show the remaining quantity and value by month of receipt. They have no periods in days,
   slow or dead stock, or days of cover. Odoo 18 and 19 have neither.
+- Not tested yet: Odoo Enterprise, a customer's live database, a live mail server, and PDF files on a Linux server. On the Mac used for testing,
+  some PDF files came out without text, and so did Odoo's own delivery note. The screens were checked by eye on Odoo 19 only.
 - Odoo 17 has no cost per lot, so there the value always uses the average of the product.
 
 ## Speed
@@ -84,6 +86,8 @@ measurement, and Odoo 17, 18 and 19 were not measured.
 - `scripts/benchmark.py` repeats the speed test on a throw-away database.
 
 ## Usage reporting and update alerts
+
+After an install or upgrade from Apps, an administrator is asked once for an email or phone number for update alerts and set-up help. *Skip* sends no contact details and is not asked again.
 
 The app checks once a day for updates and critical fixes and shows them in *Stock Ageing > Updates & Alerts*. The daily report
 contains an install ID, the Odoo address, company names and country, Odoo and app versions, user counts,

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 (December 2026)
+
+Clearer screens and a new store page. No change to your data or to how age is worked out.
+
+- After an install or upgrade from Apps, an administrator can leave an email or phone number for update alerts and set-up help. It is asked once and can be skipped
+- Product names and age periods have more room in the stock list. The Warehouse column is now hidden at first, because the location already starts with the warehouse; you can switch it on
+- Column headings that were cut off are now shorter: *Lot/Serial*, *Category* and *Estimated*
+- *Settings & Check* has short labels on one line, with the quantity check and the value check side by side
+- *Last Sent* of the weekly summary is shown only after the first one was sent
+- New store page with a picture of every area, and a new banner
+
 ## 1.0.0 (December 2026)
 
 First release for Odoo 17, 18, 19 and 20.
