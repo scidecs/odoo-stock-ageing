@@ -1,0 +1,13 @@
+id,name,model_id,group_id/id,operation,domain
+access_stock_ageing_usage_settings,stock.ageing.usage.settings,stock.ageing.usage.settings,base.group_system,crud,
+access_stock_ageing_line_user,stock.ageing.line user,stock.ageing.line,stock.group_stock_user,r,
+access_stock_ageing_product_user,stock.ageing.product user,stock.ageing.product,stock.group_stock_user,r,
+access_stock_ageing_bucket_user,stock.ageing.bucket user,stock.ageing.bucket,stock.group_stock_user,r,
+access_stock_ageing_bucket_manager,stock.ageing.bucket manager,stock.ageing.bucket,stock.group_stock_manager,crud,
+access_stock_ageing_setup_user,stock.ageing.setup user,stock.ageing.setup,stock.group_stock_user,r,
+access_stock_ageing_setup_manager,stock.ageing.setup manager,stock.ageing.setup,stock.group_stock_manager,ru,
+access_stock_ageing_report_user,stock.ageing.report user,stock.ageing.report,stock.group_stock_user,crud,
+rule_stock_ageing_line_company,Stock ageing: own companies,stock.ageing.line,,crud,"[('company_id', 'in', company_ids)]"
+rule_stock_ageing_product_company,Slow and dead stock: own companies,stock.ageing.product,,crud,"[('company_id', 'in', company_ids)]"
+rule_stock_ageing_setup_company,Stock ageing settings: own companies,stock.ageing.setup,,crud,"[('company_id', 'in', company_ids)]"
+rule_stock_ageing_report_company,Stock ageing export: own companies,stock.ageing.report,,crud,"[('company_id', 'in', company_ids)]"

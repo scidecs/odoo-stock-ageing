@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_stock_ageing" model="report.paperformat">
+        <field name="name">Stock Ageing (A4 landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">28</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">22</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="report_stock_ageing" model="ir.actions.report">
+        <field name="name">Stock Ageing</field>
+        <field name="model">stock.ageing.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">scidecs_stock_ageing.report_ageing_document</field>
+        <field name="print_report_name">'Stock Ageing'</field>
+        <field name="paperformat_id" ref="paperformat_stock_ageing"/>
+    </record>
+
+    <template id="report_ageing_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="company" t-value="doc.company_id"/>
+                <t t-set="figures" t-value="doc._figures()"/>
+                <t t-call="web.internal_layout">
+                    <div class="page" style="font-size:11px;">
+                        <h3>Stock Ageing</h3>
+                        <p><span t-out="company.name"/>, <span t-out="doc._label('status')"/>, worked out at <span t-out="doc._as_of()"/></p>
+                        <t t-foreach="['value', 'quantity'] if figures['with_value'] else ['quantity']" t-as="kind">
+                            <h5 class="mt-3">
+                                <t t-if="kind == 'value'">Value in <span t-out="company.currency_id.name"/></t>
+                                <t t-else="">Quantity</t>
+                            </h5>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width:24%;"><span t-out="doc._label('group_by')"/></th>
+                                        <th t-if="doc.group_by == 'lot_id'">Product</th>
+                                        <th t-foreach="figures['buckets']" t-as="bucket" class="text-end"><span t-out="bucket.name"/></th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="figures['rows']" t-as="row">
+                                        <td><span t-out="row['name']"/></td>
+                                        <td t-if="doc.group_by == 'lot_id'"><span t-out="row['product']"/></td>
+                                        <td t-foreach="figures['buckets']" t-as="bucket" class="text-end">
+                                            <span t-if="row[kind][bucket.id]" t-out="'{:,.2f}'.format(row[kind][bucket.id])"/>
+                                        </td>
+                                        <td class="text-end"><b t-out="'{:,.2f}'.format(row['total_' + kind])"/></td>
+                                    </tr>
+                                    <tr style="border-top:2px solid #101b44;">
+                                        <td><b>Total</b></td>
+                                        <td t-if="doc.group_by == 'lot_id'"/>
+                                        <td t-foreach="figures['buckets']" t-as="bucket" class="text-end">
+                                            <b t-out="'{:,.2f}'.format(figures['total'][kind][bucket.id])"/>
+                                        </td>
+                                        <td class="text-end"><b t-out="'{:,.2f}'.format(figures['total']['total_' + kind])"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <p t-foreach="doc._notes()" t-as="note" class="text-muted mb-1" style="font-size:9px;"><span t-out="note"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
