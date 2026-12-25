@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stock_ageing_usage_settings,stock.ageing.usage.settings,model_stock_ageing_usage_settings,base.group_system,1,1,1,1
+access_stock_ageing_line_user,stock.ageing.line user,model_stock_ageing_line,stock.group_stock_user,1,0,0,0
+access_stock_ageing_product_user,stock.ageing.product user,model_stock_ageing_product,stock.group_stock_user,1,0,0,0
+access_stock_ageing_bucket_user,stock.ageing.bucket user,model_stock_ageing_bucket,stock.group_stock_user,1,0,0,0
+access_stock_ageing_bucket_manager,stock.ageing.bucket manager,model_stock_ageing_bucket,stock.group_stock_manager,1,1,1,1
+access_stock_ageing_setup_user,stock.ageing.setup user,model_stock_ageing_setup,stock.group_stock_user,1,0,0,0
+access_stock_ageing_setup_manager,stock.ageing.setup manager,model_stock_ageing_setup,stock.group_stock_manager,1,1,0,0
+access_stock_ageing_report_user,stock.ageing.report user,model_stock_ageing_report,stock.group_stock_user,1,1,1,1
