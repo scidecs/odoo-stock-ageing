@@ -13,7 +13,7 @@ See how old your stock is and what is not selling. Free, for Odoo 17, 18, 19 and
 - Excel and PDF reports, and an optional weekly summary
 - A check of the totals against Odoo's on-hand quantity and inventory valuation
 """,
-    "version": "18.0.1.0.0",
+    "version": "18.0.1.0.1",
     "category": "Inventory/Inventory",
     "author": "Scidecs",
     "maintainer": "Scidecs",
