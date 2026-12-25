@@ -138,16 +138,21 @@ class TestAgeing(AgeingCommon):
         self.assertMatchesOdoo()
 
     def test_lot_valuation(self):
-        if "lot_valuated" not in self.env["product.product"]._fields:
-            self.skipTest("Odoo 17 has no cost per lot")
-        product = self.product("Lot cost", tracking="lot", lot_valuated=True)
+        per_lot = "lot_valuated" in self.env["product.product"]._fields
+        product = self.product("Lot cost", tracking="lot", **({"lot_valuated": True} if per_lot else {}))
         a, b = self.lot(product, "A"), self.lot(product, "B")
-        self.go(product, 5, self.vendor, self.stock, 150, lot=a)
-        self.go(product, 5, self.vendor, self.stock, 20, lot=b)
-        b.with_company(self.company).standard_price = 30
+        if per_lot:
+            self.go(product, 5, self.vendor, self.stock, 150, lot=a)
+            self.go(product, 5, self.vendor, self.stock, 20, lot=b)
+            b.with_company(self.company).standard_price = 30
+            expected = (50, 150)
+        else:       # Odoo 17 has no cost per lot: every lot has the average of the product
+            self.go(product, 5, self.vendor, self.stock, 150, lot=a, price=10)
+            self.go(product, 5, self.vendor, self.stock, 20, lot=b, price=30)
+            expected = (100, 100)
         self.refresh()
-        self.assertAlmostEqual(self.lines(product, lot_id=a.id).value, 50, 2)
-        self.assertAlmostEqual(self.lines(product, lot_id=b.id).value, 150, 2)
+        self.assertAlmostEqual(self.lines(product, lot_id=a.id).value, expected[0], 2)
+        self.assertAlmostEqual(self.lines(product, lot_id=b.id).value, expected[1], 2)
         self.assertMatchesOdoo()
 
     def test_costing_methods(self):
