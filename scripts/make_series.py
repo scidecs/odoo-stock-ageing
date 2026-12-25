@@ -34,6 +34,8 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
         t = re.sub(r'(\bexpr=")([^"]*)(")', lambda m: m.group(1) + re.sub(r"(/)list\b", r"\1tree", m.group(2)) + m.group(3), t)
         t = re.sub(r"<chatter\b[^>]*/>", '<div class="oe_chatter"><field name="message_follower_ids"/><field name="message_ids"/></div>', t)
         t = t.replace('t-name="card"', 't-name="kanban-box"')
+        # Until 17 a scheduled job stops after "numbercall" runs, one by default.
+        t = re.sub(r'(<field name="interval_type">\w+</field>)', r'\1<field name="numbercall">-1</field>', t)
         if t != o:
             f.write_text(t)
     for f in mod.rglob("*.py"):
@@ -41,10 +43,18 @@ if series == "17":  # list views were called tree, and env._ and <chatter/> did 
         t = re.sub(r"""(["']view_mode["']\s*[:=]\s*["'])([^"']*)(["'])""", modes, t)
         t = re.sub(r"""((?:False|None|\.id|\bid|\))\s*,\s*["'])(list)(["']\s*[)\]])""", modes, t)
         t, n = re.subn(r"\b(?:\w+\.)*env\._\(", "_(", t)
+        t = re.sub(r"\baggregator=", "group_operator=", t)
         if n and not re.search(r"^from odoo import [^\n]*(?<!\w)_(?!\w)", t, re.M):
             t = re.sub(r"^(from odoo|import )", r"from odoo import _\n\1", t, count=1, flags=re.M)
         if t != o:
             f.write_text(t)
+if series == "20":  # Font Awesome is gone; buttons take Material icon names
+    for f in (mod / "views").glob("*.xml"):
+        t = f.read_text()
+        for old, new in (("fa-calendar", "calendar_today"), ("fa-file-excel-o", "download"), ("fa-file-pdf-o", "download")):
+            t = t.replace('icon="%s"' % old, 'icon="%s"' % new)
+        assert 'icon="fa-' not in t, f
+        f.write_text(t)
 over = root / "overlays" / series
 if over.is_dir():
     shutil.copytree(over, dest, dirs_exist_ok=True)

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import api, fields, models
 
-from .compat import QUANTITY_DIGITS
+from .compat import QUANTITY_DIGITS, check_access
 
 STATUS = [
     ("moving", "Moving"),
@@ -43,7 +43,7 @@ class StockAgeingLine(models.Model):
 
     @api.model
     def action_open(self):
-        self.check_access("read")
+        check_access(self, "read")
         self.env["stock.ageing.setup"]._refresh(self.env.companies)
         return self.env["ir.actions.act_window"]._for_xml_id("scidecs_stock_ageing.action_stock_ageing_line")
 

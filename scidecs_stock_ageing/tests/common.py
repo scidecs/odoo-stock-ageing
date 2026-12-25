@@ -4,6 +4,8 @@ from datetime import timedelta
 from odoo import fields
 from odoo.tests import TransactionCase, new_test_user
 
+from odoo.addons.scidecs_stock_ageing.models.compat import STORABLE_VALUES
+
 
 class AgeingCommon(TransactionCase):
 
@@ -31,7 +33,7 @@ class AgeingCommon(TransactionCase):
     @classmethod
     def product(cls, name, cost=10.0, **values):
         return cls.env["product.product"].create(dict({
-            "name": name, "is_storable": True, "categ_id": cls.categ.id, "standard_price": cost}, **values))
+            "name": name, "categ_id": cls.categ.id, "standard_price": cost, **STORABLE_VALUES}, **values))
 
     @classmethod
     def lot(cls, product, name):

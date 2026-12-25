@@ -5,7 +5,7 @@
     "description": """
 Stock Ageing & Dead Stock
 =========================
-See how old your stock is and what is not selling. Free, for Odoo 18, 19 and 20, Community and Enterprise.
+See how old your stock is and what is not selling. Free, for Odoo 17, 18, 19 and 20, Community and Enterprise.
 
 - Stock ageing by age periods you choose, in quantity and value, by product, category, warehouse, location and lot
 - First in first out from your own stock moves; internal transfers do not make stock look new

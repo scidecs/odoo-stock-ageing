@@ -11,7 +11,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import formatLang
 
-from .compat import QUANTITY_DIGITS, sql_constraints, unit_values, valuation_marker
+from .compat import QUANTITY_DIGITS, STORABLE_SQL, check_access, sql_constraints, unit_values, valuation_marker
 from .fifo import EPS, ProductReplay
 
 _logger = logging.getLogger(__name__)
@@ -105,7 +105,7 @@ class StockAgeingSetup(models.Model):
 
     @api.model
     def action_open(self):
-        self.check_access("read")
+        check_access(self, "read")
         setups = self.browse()
         for company in self.env.companies:
             setups |= self._for_company(company)
@@ -120,7 +120,7 @@ class StockAgeingSetup(models.Model):
 
     @api.model
     def _recalculate_and_reload(self):
-        self.check_access("read")
+        check_access(self, "read")
         self._refresh(self.env.companies, force=True)
         return {"type": "ir.actions.client", "tag": "soft_reload"}
 
@@ -206,7 +206,7 @@ class StockAgeingSetup(models.Model):
                   FROM stock_quant q
                   JOIN product_product p ON p.id = q.product_id
                   JOIN product_template t ON t.id = p.product_tmpl_id
-                 WHERE q.location_id IN %s AND t.is_storable
+                 WHERE q.location_id IN %s AND """ + STORABLE_SQL + """
               GROUP BY q.product_id, q.location_id, q.lot_id, owner, t.categ_id, t.uom_id
             """, [own_partner, tuple(inside)])
             for product_id, location_id, lot_id, owner_id, quantity, in_date, categ_id, uom_id in cr.fetchall():
@@ -280,8 +280,7 @@ class StockAgeingSetup(models.Model):
               JOIN stock_location l ON l.id = q.location_id
               JOIN product_product p ON p.id = q.product_id
               JOIN product_template t ON t.id = p.product_tmpl_id
-             WHERE l.company_id = %s AND l.usage IN ('internal', 'transit') AND t.is_storable
-        """, [company.id])
+             WHERE l.company_id = %s AND l.usage IN ('internal', 'transit') AND """ + STORABLE_SQL, [company.id])
         self.write({
             "signature": signature,
             "computed_at": fields.Datetime.now(),
@@ -347,7 +346,7 @@ class StockAgeingSetup(models.Model):
 
     def action_send_summary(self):
         """Send the summary now, to check who gets what."""
-        self.check_access("write")
+        check_access(self, "write")
         for setup in self:
             if setup.summary_mode == "off":
                 raise UserError(self.env._("Turn the weekly summary on first."))

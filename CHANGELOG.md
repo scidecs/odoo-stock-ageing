@@ -2,7 +2,7 @@
 
 ## 1.0.0 (December 2026)
 
-First release for Odoo 18, 19 and 20.
+First release for Odoo 17, 18, 19 and 20.
 
 - Stock ageing in quantity and value by editable age periods, first in first out, with age kept in internal transfers.
 - Slow moving and dead stock by days since the last sale or use, and days of cover.

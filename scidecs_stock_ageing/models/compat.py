@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Small shims so one code base installs on Odoo 18, 19 and 20."""
+"""Small shims so one code base installs on Odoo 17, 18, 19 and 20."""
 from odoo import models, release
 from odoo.tools import float_is_zero
 
 ODOO_MAJOR = int(str(release.version_info[0]).split("~")[-1].split(".")[0])
 
 # Odoo 19+ ignores ``_sql_constraints``; ``models.Constraint`` does not exist on
-# Odoo 18. Both forms yield the same PostgreSQL constraint name.
+# Odoo 17 and 18. Both forms yield the same PostgreSQL constraint name.
 HAS_CONSTRAINT = hasattr(models, "Constraint")
 
 # ``type='json'`` is a deprecated alias of ``jsonrpc`` since Odoo 19.
@@ -14,6 +14,21 @@ JSON_ROUTE = "jsonrpc" if ODOO_MAJOR >= 19 else "json"
 
 # Decimal accuracy of quantities; renamed in Odoo 19.
 QUANTITY_DIGITS = "Product Unit" if ODOO_MAJOR >= 19 else "Product Unit of Measure"
+
+
+# Which products are kept in stock: a product type until Odoo 17, a checkbox since. ``t`` is product_template.
+HAS_STORABLE = ODOO_MAJOR >= 18
+STORABLE_SQL = "t.is_storable" if HAS_STORABLE else "t.type = 'product'"
+STORABLE_VALUES = {"is_storable": True} if HAS_STORABLE else {"detailed_type": "product"}
+
+
+def check_access(records, operation):
+    """Raise AccessError when the user lacks this right on the model or the records."""
+    if hasattr(records, "check_access"):
+        records.check_access(operation)
+    else:       # Odoo 17
+        records.check_access_rights(operation)
+        records.check_access_rule(operation)
 
 
 def sql_constraints(namespace, *specs):
@@ -30,7 +45,7 @@ def has_field(env, model, field):
 
 
 # ---------------------------------------------------------------- valuation
-# Odoo 18 keeps the stock value in stock.valuation.layer. Odoo 19 removed that model: the value
+# Odoo 17 and 18 keep the stock value in stock.valuation.layer. Odoo 19 removed that model: the value
 # comes from the moves and from product.value. These helpers read the same figures Odoo uses for
 # the "Value" of a stock.quant, so the report can be compared with Odoo's own screens.
 HAS_LAYERS = ODOO_MAJOR < 19
@@ -69,7 +84,7 @@ def unit_values(env, company, product_ids):
     """``({product_id: unit value}, {lot_id: unit value}, lot-valuated product ids, Odoo's total)``."""
     env = env(context=dict(env.context, allowed_company_ids=[company.id], active_test=False), su=True)
     products = env["product.product"].browse(product_ids).with_company(company)
-    by_lot = products.filtered("lot_valuated")
+    by_lot = products.filtered("lot_valuated") if has_field(env, "product.product", "lot_valuated") else products.browse()   # since 18
     by_product, by_lot_id, total = {}, {}, 0.0
     valued = products if HAS_LAYERS else products._with_valuation_context()
     batch_values = {} if HAS_LAYERS else _batch_values(valued)

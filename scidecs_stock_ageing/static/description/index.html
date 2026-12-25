@@ -8,7 +8,7 @@
           <strong class="text-uppercase mr-3" style="color:#101b44;letter-spacing:3px;">Scidecs</strong>
           <span class="d-inline-flex align-items-center justify-content-center bg-white border" style="width:96px;height:58px;border-radius:14px;margin-left:12px;"><img src="assets/odoo_logo.png" alt="Odoo" style="width:72px;height:auto;"/></span>
         </div>
-        <span class="badge px-3 py-2 mb-3" style="background-color:#e5e2ff;color:#5146e5;border-radius:30px;letter-spacing:1px;">ODOO 18 &bull; 19 &bull; 20 &bull; INVENTORY</span>
+        <span class="badge px-3 py-2 mb-3" style="background-color:#e5e2ff;color:#5146e5;border-radius:30px;letter-spacing:1px;">ODOO 17 &bull; 18 &bull; 19 &bull; 20 &bull; INVENTORY</span>
         <h1 class="font-weight-bold mb-3" style="font-size:42px;line-height:1.12;color:#101b44;">Stock Ageing &amp; Dead Stock<br/><span style="color:#5146e5;">See how old your stock is and what is not selling.</span></h1>
         <p class="lead mb-4" style="color:#4f5d75;">A free stock ageing report for Odoo. It shows how much stock is 30, 90 or 365 days old, what it is worth, which products stopped moving, and how long the rest will last. It works from the stock moves you already have.</p>
         <div class="d-flex flex-wrap">
@@ -58,7 +58,7 @@
     <div class="row">
       <div class="col-md-4 mb-3"><div class="h-100 p-4" style="border-radius:16px;background-color:#f5f4ff;"><h3 class="h5 font-weight-bold">1. Replay the moves</h3><p class="text-muted mb-0">Every done move of the products on hand, oldest first, for each location, lot and owner. Receipts add stock with their date; deliveries, production, scrap and losses take the oldest.</p></div></div>
       <div class="col-md-4 mb-3"><div class="h-100 p-4" style="border-radius:16px;background-color:#f5f4ff;"><h3 class="h5 font-weight-bold">2. Match with on hand</h3><p class="text-muted mb-0">Odoo's on-hand quantity always wins. Stock that the moves do not explain takes the incoming date Odoo keeps, and is marked as estimated. Negative stock is shown apart.</p></div></div>
-      <div class="col-md-4 mb-3"><div class="h-100 p-4" style="border-radius:16px;background-color:#f5f4ff;"><h3 class="h5 font-weight-bold">3. Add the value</h3><p class="text-muted mb-0">Quantity x the average unit value Odoo holds for the product or lot, on Odoo 18 and on the new valuation of Odoo 19 and 20.</p></div></div>
+      <div class="col-md-4 mb-3"><div class="h-100 p-4" style="border-radius:16px;background-color:#f5f4ff;"><h3 class="h5 font-weight-bold">3. Add the value</h3><p class="text-muted mb-0">Quantity x the average unit value Odoo holds for the product or lot, on Odoo 17 and 18 and on the new valuation of Odoo 19 and 20.</p></div></div>
     </div>
   </div>
 
@@ -94,13 +94,13 @@
   <div class="p-4 p-lg-5 mb-5" style="border-radius:24px;background-color:#f5f4ff;">
     <div class="text-center mb-5"><span class="badge px-3 py-2 mb-3" style="background-color:#e7e4ff;color:#5146e5;border-radius:30px;letter-spacing:1px;">FREQUENTLY ASKED QUESTIONS</span><h2 class="h1 font-weight-bold" style="color:#101b44;">Clear answers, and the limits</h2></div>
     <div class="row">
-      <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Which Odoo versions are supported?</h3><p class="text-muted mb-0">Odoo 18, 19 and 20, Community and Enterprise, on-premise or Odoo.sh. It was tested on Community only. Odoo Online does not allow apps from the store that contain Python code.</p></div></div>
+      <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Which Odoo versions are supported?</h3><p class="text-muted mb-0">Odoo 17, 18, 19 and 20, Community and Enterprise, on-premise or Odoo.sh. It was tested on Community only. Odoo Online does not allow apps from the store that contain Python code.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Can I see the ageing of a past date?</h3><p class="text-muted mb-0">No. The report is always for now. A past date could not be checked against Odoo's on-hand quantity, so it was left out.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">What about stock from before we used Odoo?</h3><p class="text-muted mb-0">It is dated on the day it was entered in Odoo. The app cannot know its real age before that day.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Is dead stock judged for each warehouse?</h3><p class="text-muted mb-0">No. The age is shown for each warehouse, but slow and dead stock is judged for the product in the whole company.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">How is the value worked out with FIFO costing?</h3><p class="text-muted mb-0">Each age period uses the average unit value of the product, so the total agrees with Odoo. The cost of each separate receipt is not shown.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Who can see what?</h3><p class="text-muted mb-0">Inventory users see quantities. Inventory administrators also see values and change the settings. Users see only the companies they may open. Custom record rules for each warehouse are not applied.</p></div></div>
-      <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Does Odoo not have this already?</h3><p class="text-muted mb-0">Odoo 18 and 19 do not. Odoo 20 has a saved filter with the remaining stock by month of receipt. It has no age periods, warehouses, lots, dead stock or cover.</p></div></div>
+      <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Does Odoo not have this already?</h3><p class="text-muted mb-0">Partly, in two versions. Odoo 17 has an Inventory Aging report and Odoo 20 a saved filter, both with the remaining stock by month of receipt. They have no periods in days, dead stock or days of cover. Odoo 18 and 19 have neither.</p></div></div>
       <div class="col-md-6 mb-4"><div class="h-100 bg-white p-4" style="border-radius:16px;"><h3 class="h5 font-weight-bold">Is it really free?</h3><p class="text-muted mb-0">Yes. The complete app is LGPL-3, with no paid activation. Scidecs charges only for optional set-up, custom work and support.</p></div></div>
     </div>
   </div>
@@ -109,7 +109,7 @@
   <div class="p-4 p-lg-5 mb-5 border" style="border-radius:24px;">
     <h2 class="h3 font-weight-bold mb-3" style="color:#101b44;">Release notes</h2>
     <p class="mb-2"><strong>1.0.0, December 2026.</strong> First release: stock ageing, slow and dead stock, days of cover, Excel and PDF, optional weekly summary, and the check against Odoo.</p>
-    <p class="mb-2 text-muted">Not yet tried on a customer's live database. Tested with automated tests and generated data on Odoo 18, 19 and 20 Community.</p>
+    <p class="mb-2 text-muted">Not yet tried on a customer's live database. Tested with automated tests and generated data on Odoo 17, 18, 19 and 20 Community.</p>
     <p class="mb-0 text-muted"><strong style="color:#101b44;">Usage reporting.</strong> Once a day the app tells Scidecs its version and asks for updates and critical fixes. It sends an install ID, the Odoo address, company names and country, Odoo and app versions, user counts, record counts of this app, and an alert contact if you entered one. It never sends products, quantities, values, warehouses or locations. Turn it off under Stock Ageing &#8250; Updates &amp; Alerts.</p>
   </div>
 
@@ -139,7 +139,7 @@
         <p class="mt-2 mb-0" style="color:#e4e1ff;">Scan to WhatsApp us</p>
       </div>
     </div>
-    <p class="text-center mb-0" style="color:#c8c3ff;">Odoo 18, 19 and 20 Community &amp; Enterprise &bull; Odoo.sh &amp; on-premise &bull; LGPL-3</p>
+    <p class="text-center mb-0" style="color:#c8c3ff;">Odoo 17, 18, 19 and 20 Community &amp; Enterprise &bull; Odoo.sh &amp; on-premise &bull; LGPL-3</p>
   </div>
   <div class="text-center text-muted px-3"><p class="mb-2"><a href="mailto:hello@scidecs.com?subject=Stock%20Ageing%20%26%20Dead%20Stock%20-%20free%20consultation">hello@scidecs.com</a> &bull; www.scidecs.com</p><p>Independently developed by Scidecs. Odoo is a trademark of Odoo S.A.</p></div>
 </section>

@@ -1,13 +1,33 @@
 # -*- coding: utf-8 -*-
 import io
+import zipfile
 from datetime import timedelta
 from unittest.mock import patch
+
+from lxml import etree
 
 from odoo import fields
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
 
 from .common import AgeingCommon
+
+SHEET = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+
+
+def read_excel(content):
+    """``{sheet name: rows of non-empty cells}``. Not every Odoo version installs a library that reads xlsx."""
+    with zipfile.ZipFile(io.BytesIO(content)) as book:
+        texts = ["".join(t.text or "" for t in item.iter(SHEET + "t")) for item in etree.fromstring(book.read("xl/sharedStrings.xml"))]
+        sheets = {}
+        for number, sheet in enumerate(etree.fromstring(book.read("xl/workbook.xml")).iter(SHEET + "sheet"), 1):
+            rows = sheets[sheet.get("name")] = []
+            for row in etree.fromstring(book.read("xl/worksheets/sheet%s.xml" % number)).iter(SHEET + "row"):
+                rows.append([
+                    texts[int(cell.findtext(SHEET + "v"))] if cell.get("t") == "s" else
+                    "formula " + cell.findtext(SHEET + "f") if cell.find(SHEET + "f") is not None else float(cell.findtext(SHEET + "v"))
+                    for cell in row if len(cell)])
+    return sheets
 
 
 @tagged("post_install", "-at_install")
@@ -118,6 +138,8 @@ class TestAgeing(AgeingCommon):
         self.assertMatchesOdoo()
 
     def test_lot_valuation(self):
+        if "lot_valuated" not in self.env["product.product"]._fields:
+            self.skipTest("Odoo 17 has no cost per lot")
         product = self.product("Lot cost", tracking="lot", lot_valuated=True)
         a, b = self.lot(product, "A"), self.lot(product, "B")
         self.go(product, 5, self.vendor, self.stock, 150, lot=a)
@@ -246,20 +268,17 @@ class TestAgeing(AgeingCommon):
         return product
 
     def test_excel(self):
-        from openpyxl import load_workbook
         self._some_stock()
         for group_by in ("product_id", "categ_id", "warehouse_id", "location_id", "lot_id"):
             wizard = self.env["stock.ageing.report"].create({"group_by": group_by})
             action = wizard.action_excel()
             self.assertIn("/web/content", action["url"])
-            book = load_workbook(io.BytesIO(wizard._build_excel()))
-            self.assertEqual(book.sheetnames, ["Value", "Quantity", "Movement", "Notes"])
-            sheet = book["Quantity"]
-            self.assertAlmostEqual(sheet.cell(sheet.max_row, sheet.max_column).value, 24, 3)
-            sheet = book["Value"]
-            self.assertAlmostEqual(sheet.cell(sheet.max_row, sheet.max_column).value, self.setup_record.report_value, 2)
-        cells = [cell for row in book["Movement"].iter_rows() for cell in row if "Bolt" in str(cell.value)]
-        self.assertEqual([cell.data_type for cell in cells], ["s"])        # text, not a formula
+            book = read_excel(wizard._build_excel())
+            self.assertEqual(list(book), ["Value", "Quantity", "Movement", "Notes"])
+            self.assertAlmostEqual(book["Quantity"][-1][-1], 24, 3)
+            self.assertAlmostEqual(book["Value"][-1][-1], self.setup_record.report_value, 2)
+        cells = [cell for row in book["Movement"] for cell in row if "Bolt" in str(cell)]
+        self.assertEqual(cells, ["=1+1 Bolt"])        # text, not a formula
 
     def test_report_filters(self):
         product = self._some_stock()

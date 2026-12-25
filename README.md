@@ -1,6 +1,6 @@
 # Stock Ageing & Dead Stock
 
-See how old your stock is and what is not selling. Free, LGPL-3, for Odoo 18, 19 and 20, Community and Enterprise.
+See how old your stock is and what is not selling. Free, LGPL-3, for Odoo 17, 18, 19 and 20, Community and Enterprise.
 Published by [Scidecs](https://www.scidecs.com).
 
 ## What it does
@@ -30,8 +30,8 @@ The result is then compared with Odoo's on-hand quantity (`stock.quant`) for eac
 always wins. Where moves leave too much, the oldest part is dropped. Where they explain too little (imported stock, deleted
 moves), the rest takes the incoming date Odoo keeps on the quant and is marked **Date Estimated**.
 
-**Value** is the quantity x the average unit value Odoo holds today for the product, or for the lot when it is valued by lot. It
-is the same sum Odoo shows as *Value* on its stock lines: from `stock.valuation.layer` on Odoo 18, and from the product
+**Value** is the quantity x the average unit value Odoo holds today for the product, or for the lot when it is valued by lot (from Odoo 18). It
+is the same sum Odoo shows as *Value* on its stock lines: from `stock.valuation.layer` on Odoo 17 and 18, and from the product
 valuation on Odoo 19 and 20, where that model no longer exists. *Settings & Check* shows any difference with Odoo's total.
 
 **Days without movement** counts from the last delivery to a customer or use in production, and is never more than the age of the
@@ -64,19 +64,21 @@ hour. *Recalculate* does it at once.
 - Stock kept for another owner is counted in the quantity, with no value. Locations without a company are left out.
 - Quantities in different units are added up in totals, as Odoo does.
 - Warehouse access rules made with custom record rules on stock moves do not apply to this report. Company rules do.
-- Odoo 20 has its own saved filter *Aging Report* on stock moves: remaining quantity and value by month of receipt. It has no
-  age periods, warehouse or lot split, slow or dead stock, or cover.
+- Odoo itself has something close in two versions: *Inventory > Reporting > Inventory Aging* in Odoo 17, and the saved filter *Aging
+  Report* on stock moves in Odoo 20. Both show the remaining quantity and value by month of receipt. They have no periods in days,
+  slow or dead stock, or days of cover. Odoo 18 and 19 have neither.
+- Odoo 17 has no cost per lot, so there the value always uses the average of the product.
 
 ## Speed
 
 Measured once with `scripts/benchmark.py` on Odoo 20 Community, on a laptop (Apple M4 Max) that was busy with other work: 10,001 products,
 200,001 stock moves and 40,001 report lines were calculated in 9.7 seconds. Opening the report again while it was up to date took 0.02
 seconds. The data was generated, with products valued at standard price. FIFO and average cost products were not part of this
-measurement, and Odoo 18 and 19 were not measured.
+measurement, and Odoo 17, 18 and 19 were not measured.
 
 ## Development
 
-- The source is in Odoo 19 form. `python3 scripts/make_series.py <18|19|20> <destination>` writes the module for one version.
+- The source is in Odoo 19 form. `python3 scripts/make_series.py <17|18|19|20> <destination>` writes the module for one version.
 - `python3 .github/store_checks.py scidecs_stock_ageing` runs the store checks.
 - `models/fifo.py` holds the ageing rules, without database access. Differences between versions are in `models/compat.py`.
 - `scripts/benchmark.py` repeats the speed test on a throw-away database.
