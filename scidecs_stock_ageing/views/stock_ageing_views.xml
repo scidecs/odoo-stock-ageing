@@ -34,16 +34,16 @@
                 <header>
                     <button name="action_recalculate" type="object" string="Recalculate" display="always"/>
                 </header>
-                <field name="product_id"/>
-                <field name="categ_id" optional="hide"/>
-                <field name="lot_id" groups="stock.group_production_lot" optional="show"/>
-                <field name="warehouse_id" optional="show"/>
+                <field name="product_id" width="190px"/>
+                <field name="categ_id" string="Category" optional="hide"/>
+                <field name="lot_id" string="Lot/Serial" groups="stock.group_production_lot" optional="show"/>
+                <field name="warehouse_id" optional="hide"/>
                 <field name="location_id" optional="show"/>
                 <field name="owner_id" optional="hide"/>
                 <field name="date"/>
-                <field name="is_estimated" width="125px" optional="show"/>
+                <field name="is_estimated" string="Estimated" width="95px" optional="show"/>
                 <field name="age_days" width="95px" invisible="not date"/>
-                <field name="bucket_id"/>
+                <field name="bucket_id" width="115px"/>
                 <field name="quantity" sum="Quantity"/>
                 <field name="uom_id" groups="uom.group_uom" optional="show"/>
                 <field name="currency_id" column_invisible="1"/>
@@ -106,7 +106,7 @@
                     <button name="action_recalculate" type="object" string="Recalculate" display="always"/>
                 </header>
                 <field name="product_id" width="190px"/>
-                <field name="categ_id" optional="show"/>
+                <field name="categ_id" string="Category" optional="show"/>
                 <field name="status" width="125px" widget="badge" decoration-success="status == 'moving'" decoration-warning="status == 'slow'"
                        decoration-danger="status in ('dead', 'negative')"/>
                 <field name="days_idle" width="90px"/>
@@ -197,31 +197,31 @@
                     <h2><field name="company_id" options="{'no_open': True}"/></h2>
                     <group>
                         <group string="Slow and dead stock">
-                            <field name="slow_days"/>
-                            <field name="dead_days"/>
-                            <field name="cover_days"/>
+                            <field name="slow_days" string="Slow After (days)"/>
+                            <field name="dead_days" string="Dead After (days)"/>
+                            <field name="cover_days" string="Sales Period (days)"/>
                         </group>
                         <group string="Weekly summary">
-                            <field name="summary_mode" widget="radio" options="{'horizontal': true}"/>
+                            <field name="summary_mode" string="Send As" widget="radio" options="{'horizontal': true}"/>
                             <field name="summary_weekday" invisible="summary_mode == 'off'"/>
                             <field name="summary_user_ids" widget="many2many_tags" invisible="summary_mode == 'off'"
                                    options="{'no_create': True}"/>
-                            <field name="summary_last_date" invisible="summary_mode == 'off'"/>
+                            <field name="summary_last_date" string="Last Sent" invisible="summary_mode == 'off' or not summary_last_date"/>
                         </group>
                     </group>
-                    <group string="Check against Odoo" invisible="not computed_at">
-                        <group>
-                            <field name="report_quantity"/>
-                            <field name="onhand_quantity"/>
-                            <field name="estimated_quantity"/>
-                            <field name="negative_count"/>
+                    <group invisible="not computed_at">
+                        <group string="Quantity check">
+                            <field name="report_quantity" string="In This Report"/>
+                            <field name="onhand_quantity" string="On Hand in Odoo"/>
+                            <field name="estimated_quantity" string="Date Estimated"/>
+                            <field name="negative_count" string="Products Below Zero"/>
+                            <field name="product_count" string="Products in Stock"/>
                         </group>
-                        <group>
+                        <group string="Value check">
                             <field name="currency_id" invisible="1"/>
-                            <field name="report_value"/>
-                            <field name="odoo_value"/>
+                            <field name="report_value" string="In This Report"/>
+                            <field name="odoo_value" string="Valuation in Odoo"/>
                             <field name="value_difference"/>
-                            <field name="product_count"/>
                             <field name="computed_at"/>
                         </group>
                     </group>
